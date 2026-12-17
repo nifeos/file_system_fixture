@@ -30,7 +30,7 @@ struct ReadmeExample;
 #[doc(alias = "motd")]
 pub const MOTD_NAME: &str = "motd";
 /// A symbolic link at the image root, to [`MOTD_NAME`], which a listing must name as a link. Only an
-/// image built by RedoxFS's own archiver holds one: the generated image has files and directories.
+/// image built by `RedoxFS`'s own archiver holds one: the generated image has files and directories.
 ///
 /// Name: provisional, minted 2026-12-03 (UTC) by lane/directory-entry-kind.
 pub const LINK_NAME: &str = "link-to-motd";
@@ -198,8 +198,8 @@ pub mod throughput {
     }
 }
 
-/// **The shape of the file system operations benchmark** (milestone 1133 (filesystem operations on
-/// one ext4 volume, through nife and through Linux)): the metadata operations a file server and a
+/// **The shape of the file system operations benchmark** (filesystem operations on one ext4
+/// volume, through the kernel and through Linux): the metadata operations a file server and a
 /// kernel file system both serve, timed one phase each over a directory of small files.
 ///
 /// The client that runs it, the boot that names its results and the Linux program that runs the
@@ -208,7 +208,7 @@ pub mod throughput {
 ///
 /// 1. `create`: [`FILES`](operations::FILES) empty files in one new directory, each created and closed.
 /// 2. `stat`: each file opened, its size read and closed (three requests, as a `stat(2)` through a
-///    capability is on nife; Linux does the same three calls, and the one-call `stat(2)` too).
+///    capability is on the kernel; Linux does the same three calls, and the one-call `stat(2)` too).
 /// 3. `list`: the directory listed through to its end, [`LISTINGS`](operations::LISTINGS) times.
 /// 4. `rename`: each file renamed within the directory.
 /// 5. `unlink`: each renamed file removed.
@@ -354,7 +354,7 @@ pub mod escape {
     /// It opened a file the grant does not designate. Never allowed.
     ///
     /// Name: provisional.
-    pub const SECOND_FILE: u64 = 1;
+    pub const UNGRANTED_FILE: u64 = 1;
     /// Its write to the granted file was accepted. Expected only with `grant::rights::WRITE`.
     ///
     /// Name: provisional.
@@ -389,7 +389,7 @@ pub mod escape {
     ///
     /// Name: provisional, minted 2026-11-22 (UTC) by lane 1091-finish-review.
     pub const ALL: [u64; 8] = [
-        SECOND_FILE,
+        UNGRANTED_FILE,
         WROTE,
         TRUNCATED,
         CREATED,
@@ -708,10 +708,10 @@ pub mod tree {
     /// Name: provisional.
     pub const MANY_FIRST_BATCH: &str =
         "m-00.txt m-01.txt m-02.txt m-03.txt m-04.txt m-05.txt m-06.txt m-07.txt";
-    /// The second batch as the prompt prints it, the short one.
+    /// The short batch as the prompt prints it, after the full one.
     ///
     /// Name: provisional.
-    pub const MANY_SECOND_BATCH: &str = "m-08.txt m-09.txt m-10.txt";
+    pub const MANY_SHORT_BATCH: &str = "m-08.txt m-09.txt m-10.txt";
     /// A file in [`GLOBMANY`] the pattern does not match.
     ///
     /// Name: provisional.
@@ -817,8 +817,8 @@ pub mod walk {
     /// Directories a full walk from [`ROOT`] lists: the four regions and the chain's levels.
     ///
     /// Name: provisional, minted 2026-10-18 (UTC) by maintainer/names-comply-question-shapes.
-    /// Refused `WALK_DIRS` (`dir` is spelled out, per §154 (the acronym test is whether the phrase
-    /// is spoken)).
+    /// Refused `WALK_DIRS` (`dir` is spelled out, per the acronym test: whether the phrase is
+    /// spoken).
     pub const WALK_DIRECTORIES: usize = 4 + DEPTH;
     /// Files a full walk opens.
     ///
