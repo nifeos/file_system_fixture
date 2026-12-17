@@ -93,7 +93,7 @@ shell that writes files has somewhere its writes cannot pass for another test's.
   `gl-*.txt` matches exactly two names, and adding files there would change that claim by accident.
   Its eleven names make one full batch of eight and one short batch, since a sweep that always ran
   full batches would pass a test with sixteen. The names are zero-padded so their byte order is
-  their numeric order. `MANY_FIRST_BATCH` and `MANY_SECOND_BATCH` are spelled out, because a test
+  their numeric order. `MANY_FIRST_BATCH` and `MANY_SHORT_BATCH` are spelled out, because a test
   that derives its expected answer from the rule it tests checks nothing. `m-keep.log` makes "the
   batches are the match" a claim about which names and not only about how many.
 

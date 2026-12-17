@@ -325,7 +325,7 @@ fn the_subtree_fixture_is_grantable_and_unambiguous() {
 /// its status and count after that on an endpoint of its own. What is checked here is the word the
 /// attackers and the shell witnesses use.
 #[test]
-fn a_text_frame_and_a_verdict_are_told_apart_by_the_first_word() {
+fn a_text_frame_and_a_verdict_are_told_apart() {
     // A frame's first word is a byte count into the two payload words, so 16 is its ceiling.
     // Checked at COMPILE time rather than here: both sides are constants, so a change that broke
     // it should fail the build rather than wait for someone to run the suite. Same discipline as
@@ -371,7 +371,7 @@ fn the_attribute_witness_expectation_matches_its_bits() {
     assert!(VALUE.len() <= extended_attribute::MAXIMUM_VALUE_BYTES);
     // Checked at COMPILE time: both sides are constants, so a fixture that fell back to the
     // default kind should fail the build rather than wait for the suite. The same discipline
-    // `a_text_frame_and_a_verdict_are_told_apart_by_the_first_word` uses.
+    // `a_text_frame_and_a_verdict_are_told_apart` uses.
     const _: () = assert!(
         crate::attributes::KIND != extended_attribute::RAW,
         "a default kind would hide a layer that dropped it",

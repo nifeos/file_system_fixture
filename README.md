@@ -1,5 +1,10 @@
 # file_system_fixture
 
+[![check](https://github.com/nifeos/file_system_fixture/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/nifeos/file_system_fixture/actions/workflows/ci.yml?query=branch%3Amain)
+[![proofs](https://github.com/nifeos/file_system_fixture/actions/workflows/proofs.yml/badge.svg?branch=main)](https://github.com/nifeos/file_system_fixture/actions/workflows/proofs.yml?query=branch%3Amain)
+[![license](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](https://github.com/nifeos/file_system_fixture#license)
+[![minimum Rust version](https://img.shields.io/badge/rust-1.88%2B-blue.svg)](https://github.com/nifeos/file_system_fixture/blob/main/Cargo.toml)
+
 Test data for a filesystem stack, kept in one place so the programs that touch it agree. It holds
 the names and contents of the files a test image ships, the verdict words of the witnesses that
 probe the stack from inside a guest, and the shapes of the walk and throughput benchmarks.
@@ -23,7 +28,7 @@ use file_system_fixture::{MOTD, MOTD_NAME, escape};
 assert!(grant::fits(MOTD_NAME.as_bytes()));
 assert!(MOTD.len() > 8);
 // Each witness bit is a single bit.
-assert_eq!(escape::SECOND_FILE.count_ones(), 1);
+assert_eq!(escape::UNGRANTED_FILE.count_ones(), 1);
 ```
 
 ## What is proven
