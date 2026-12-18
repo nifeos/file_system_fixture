@@ -8,3 +8,5 @@
 # refused too, so this list can only shrink by a diff that says why. The old `<file>:<line> #
 # <reason>` form is still read, with a warning, until helpers/mutants_exempts_convert.py in the
 # template rewrites it.
+# 2026-12-07 census: 293 tested, caught 267, missed 1, timeout 0, unviable 25.
+src/lib.rs: replace / with * in image::check_listing # the mutant only lengthens the seen bitmap from DIRECTORY_SLOTS / 64 to DIRECTORY_SLOTS * 64 words; every index is slot / 64 for a slot below DIRECTORY_SLOTS, so the extra words are never read or written

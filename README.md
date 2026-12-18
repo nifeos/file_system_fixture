@@ -7,16 +7,20 @@
 
 Test data for a filesystem stack, kept in one place so the programs that touch it agree. It holds
 the names and contents of the files a test image ships, the verdict words of the witnesses that
-probe the stack from inside a guest, and the shapes of the walk and throughput benchmarks.
-`no_std`. Its one dependency is `moho_abi::file_system`, the protocols it targets. The stack's QEMU
-tests are its first user: the host build that writes the image, the in-guest client that reads and
-writes it and the test that asserts the client's report all read the same constants.
+probe the stack from inside a guest, and the shapes of the walk, throughput and operations
+benchmarks. `no_std`. It has two dependencies: `moho_abi`, for the `file_system` protocols it
+targets, and `caretaker_start_conventions`, for the grant limit every file and directory name must
+fit. The stack's QEMU tests are its first user: the host build that writes the image, the in-guest
+client that reads and writes it and the test that asserts the client's report all read the same
+constants.
 
-It is not a wire contract, and the kernel and the initial program do not depend on it. Several
-programs compile it in. The partitioner and the filesystem maker, which ship in the disk tools,
-write its test disk layout and names. The filesystem server asserts its record size and its crash
-cut, and the shell links the witness words. Each use is a test hook or a test layout. The protocol words (`READY`,
-`DESCENT_REFUSED`, the `rm` status convention) are in `moho_abi::file_system`.
+It is not a wire contract. The kernel's default build and the initial program do not link it,
+while the kernel's optional `bench` feature compiles it in for the filesystem benchmarks. Several
+other programs compile it in. The host image builder stages its files. The partitioner and the
+filesystem maker, which ship in the disk tools, take the blank layout from `moho_abi::blank_disk`
+and write its test disk names. The filesystem server asserts its record size and its crash cut,
+and the shell links the witness words. Each use is a test hook or a test layout. The protocol words
+(`READY`, `DESCENT_REFUSED`, the `rm` status convention) are in `moho_abi::file_system`.
 
 ## EXAMPLES
 
@@ -52,7 +56,8 @@ staged glob names against a glob matcher live with the matcher.
   first, so a harness can stage the image through any filesystem. `image::verify` reads a
   staged image back through a small `Reader` trait and names the first entry that differs.
 - Benchmarks: `throughput` fixes the transfer unit (`moho_abi::file_system::MAXIMUM_TRANSFER_BYTES`),
-  the bytes per phase and the phase tags, and `walk` fixes the tree a walk measures.
+  the bytes per phase and the phase tags, `walk` fixes the tree a walk measures, and `operations`
+  fixes the create, stat, list, rename, unlink and fsync phases over 256 files.
 - Names ride in grants, so every file and directory name here fits `caretaker_start_conventions::grant::fits`;
   the crate's tests check that against the contract, and check the witnesses' bits for overlap.
 
@@ -77,7 +82,10 @@ cargo run --example host_directory -- verify /mnt/test    # only reads
 
 ```sh
 cargo test
-cargo build --lib --target x86_64-unknown-none   # also aarch64-unknown-none-softfloat, riscv64imac-unknown-none-elf
+rustup target add aarch64-unknown-none-softfloat riscv64imac-unknown-none-elf x86_64-unknown-none
+cargo build --lib --target aarch64-unknown-none-softfloat
+cargo build --lib --target riscv64imac-unknown-none-elf
+cargo build --lib --target x86_64-unknown-none
 ```
 
 ## BUGS
