@@ -335,6 +335,15 @@ pub mod operations {
         }
 
         #[test]
+        fn every_digit_place_is_written() {
+            let mut name = [0u8; 5];
+            file_name(BEFORE, 1234, &mut name);
+            assert_eq!(&name, b"a1234");
+            file_name(AFTER, 9999, &mut name);
+            assert_eq!(&name, b"b9999");
+        }
+
+        #[test]
         fn every_phase_has_a_name() {
             for tag in CREATE..=DURABLE_WRITE {
                 assert!(name(tag).is_some());
