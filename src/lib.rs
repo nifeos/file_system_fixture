@@ -202,9 +202,9 @@ pub mod throughput {
 /// volume, through the kernel and through Linux): the metadata operations a file server and a
 /// kernel file system both serve, timed one phase each over a directory of small files.
 ///
-/// The client that runs it, the boot that names its results and the Linux program that runs the
-/// same phases (`bench/host/linux_fs_operations.rs`) all read these numbers, so the comparison is of
-/// one workload. The phases, in the order they run:
+/// The client that runs it, the boot that names its results and a host program that runs the same
+/// phases all read these numbers, so the comparison is of one workload. The phases, in the order
+/// they run:
 ///
 /// 1. `create`: [`FILES`](operations::FILES) empty files in one new directory, each created and closed.
 /// 2. `stat`: each file opened, its size read and closed (three requests, as a `stat(2)` through a
@@ -283,19 +283,16 @@ pub mod operations {
     /// Name: provisional, minted 2026-12-09 (UTC) by lane/1133-ext4-operations-bench.
     pub const DURABLE_WRITE: u64 = 6;
 
-    /// The name of file number `index`: `f` and its four decimal digits. Written into `buffer`, whose
-    /// length is the return value.
+    /// The name of file number `index`: `prefix` and the four decimal digits of `index`. Written
+    /// into `buffer`, whose length is the return value.
     ///
     /// Name: provisional, minted 2026-12-09 (UTC) by lane/1133-ext4-operations-bench.
     pub const fn file_name(prefix: u8, index: u64, buffer: &mut [u8; 5]) -> usize {
         buffer[0] = prefix;
-        let mut digit = 4;
-        let mut rest = index;
-        while digit > 0 {
-            buffer[digit] = b'0' + (rest % 10) as u8;
-            rest /= 10;
-            digit -= 1;
-        }
+        buffer[1] = b'0' + (index / 1000 % 10) as u8;
+        buffer[2] = b'0' + (index / 100 % 10) as u8;
+        buffer[3] = b'0' + (index / 10 % 10) as u8;
+        buffer[4] = b'0' + (index % 10) as u8;
         5
     }
 

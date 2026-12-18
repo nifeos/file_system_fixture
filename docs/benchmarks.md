@@ -1,8 +1,8 @@
 # Why the benchmarks have the shapes they have
 
-Two benchmarks read this crate: the throughput benchmark (`throughput`) and the walk pricing
-(`walk`). This page holds the reasons behind their numbers. The doc comments in `src/lib.rs` say
-what each constant is and what reads it.
+Three benchmarks read this crate: the throughput benchmark (`throughput`), the walk pricing
+(`walk`) and the file operations benchmark (`operations`). This page holds the reasons behind their
+numbers. The doc comments in `src/lib.rs` say what each constant is and what reads it.
 
 ## Throughput
 
@@ -96,3 +96,12 @@ is where ripgrep tries a memory map.
 down, then the wide files in name order, then the narrow one. The guest and the host both compare
 against it, so a parallel walk that prints in another order, or prints a line twice, fails on either
 side.
+
+## Operations
+
+`operations` measures the metadata operations a file server and a kernel file system both serve,
+one phase each over a directory of 256 small files. The six phases are `create`, `stat`, `list`,
+`rename`, `unlink` and `fsync`. The `list` phase lists the directory to its end 16 times. The
+`fsync` phase makes 16 durable writes, each a write at a new offset followed by a flush, the write
+and the flush timed together. The module's doc comments hold each phase's shape and the reasons
+behind the counts.
