@@ -5,7 +5,7 @@ version = 4
 [[package]]
 name = "caretaker_start_conventions"
 version = "0.1.0"
-source = "git+https://github.com/nifeos/caretaker_start_conventions?rev=b66d7233c885150d87a802a1a21336d8d2af81ba#b66d7233c885150d87a802a1a21336d8d2af81ba"
+source = "git+https://github.com/nifeos/caretaker_start_conventions?rev=1c26147fc511516a603aa35c1f5bf8e0e459fb20#1c26147fc511516a603aa35c1f5bf8e0e459fb20"
 dependencies = [
  "moho_abi",
 ]
@@ -31,7 +31,7 @@ source = "git+https://github.com/partsfoundry/memory_address_kinds?rev=708ac40ed
 [[package]]
 name = "moho_abi"
 version = "0.1.0-pre.2"
-source = "git+https://github.com/nifeos/moho_abi?rev=9151e33b5d5a9dcc4f550cc215cfbbae8b710afc#9151e33b5d5a9dcc4f550cc215cfbbae8b710afc"
+source = "git+https://github.com/nifeos/moho_abi?rev=a48dd443513375ebfe03098032bb13c4cc964dec#a48dd443513375ebfe03098032bb13c4cc964dec"
 dependencies = [
  "domain_name_stub_resolver",
  "memory_address_kinds",
