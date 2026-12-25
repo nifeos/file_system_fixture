@@ -5,14 +5,16 @@
 [![license](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](https://github.com/nifeos/file_system_fixture#license)
 [![minimum Rust version](https://img.shields.io/badge/rust-1.88%2B-blue.svg)](https://github.com/nifeos/file_system_fixture/blob/main/Cargo.toml)
 
-Test data for a filesystem stack, kept in one place so the programs that touch it agree. It holds
+Test data for a filesystem stack that runs in a QEMU guest: a filesystem server, a client, a shell,
+and the caretakers that hold a program to its grant. Those programs are its first user, and they are
+not part of this repository. This crate keeps the data in one place so they agree. It holds
 the names and contents of the files a test image ships, the verdict words of the witnesses that
 probe the stack from inside a guest, and the shapes of the walk, throughput and operations
 benchmarks. `no_std`. It has one dependency, `moho_abi`, for the `file_system` protocols it targets.
 Its tests and the example below also use `caretaker_start_conventions`, for the grant limit every
-file and directory name must fit. The stack's QEMU tests are its first user: the host build that
-writes the image, the in-guest client that reads and writes it and the test that asserts the
-client's report all read the same constants.
+file and directory name must fit. In the stack's QEMU tests, the host build that writes the image,
+the in-guest client that reads and writes it and the test that asserts the client's report all read
+the same constants.
 
 It is not a wire contract. The kernel's default build and the initial program do not link it, while
 the kernel's optional `bench` feature compiles it in for the filesystem benchmarks. Several other
@@ -40,10 +42,9 @@ assert_eq!(escape::UNGRANTED_FILE.count_ones(), 1);
 
 Nothing is machine-checked: there are no Kani harnesses. The proofs badge reports the shared proof
 workflow, which finds no harness here, so the parts of the stranger test about Kani and
-falsification patches do not apply. The crate's tests check the witnesses' bits for overlap, and
-check the names in the image plan and most of the others against
-`caretaker_start_conventions::grant::fits`. The tests that check the staged glob names against a
-glob matcher live with the matcher.
+falsification patches do not apply. The crate's tests check every file and directory name against
+`caretaker_start_conventions::grant::fits`, and the witnesses' bits for overlap. The tests that
+check the staged glob names against a glob matcher live with the shell's glob matcher.
 
 ## Using the crate
 
@@ -74,9 +75,11 @@ every item.
 - Benchmarks: `throughput` fixes the transfer unit (`moho_abi::file_system::MAXIMUM_TRANSFER_BYTES`),
   the bytes per phase and the phase tags, `walk` fixes the tree a walk measures, and `operations`
   fixes the create, stat, list, rename, unlink and fsync phases over 256 files.
+- `ext4_leg`: the `START` argument that stops the ext4 server, and the words that the server reports
+  about its volume.
 - Names ride in grants, so every file and directory name here fits
-  `caretaker_start_conventions::grant::fits`; the crate's tests check most of them, and
-  [#19](https://github.com/nifeos/file_system_fixture/issues/19) tracks the rest.
+  `caretaker_start_conventions::grant::fits`; a test reads the crate's source, so it covers a new
+  name without a second list.
 
 The doc comments say what each item is and what reads it. The reasons behind the values are in
 [docs/witnesses.md](docs/witnesses.md), [docs/benchmarks.md](docs/benchmarks.md) and
@@ -120,9 +123,9 @@ A test marked `should panic ... ok` passes when the code under test refuses its 
   witnesses and the benchmarks against a staged image live with that stack, so a third party can
   check that its filesystem holds the image but must write its own witnesses.
 - `image::verify` checks names and bytes, not permissions or timestamps, and lets the root hold
-  names the plan does not.
-- The harness follows symbolic links, so `verify` accepts a link to an identical file or directory
-  in its place. [#20](https://github.com/nifeos/file_system_fixture/issues/20) tracks it.
+  names the plan does not. It cannot see a symbolic link: the host harness refuses one, and another
+  `Reader` must do so itself.
+- No public name is final: every name in this crate is provisional, and can still change.
 
 ## Minimum Rust version
 

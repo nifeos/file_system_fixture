@@ -229,46 +229,68 @@ fn the_walk_totals_are_what_the_shape_adds_up_to() {
 
 // --- The directory capability: the fixture against the contract it rides on ---
 
-/// The fixture's names must all fit a grant's two argument words, and must be distinct: a
-/// sibling that happened to be spelled like the granted directory would make the confinement
-/// test pass for the wrong reason.
+/// **Every file and directory name fits a grant.** This reads the crate's own source, so every
+/// `pub const` of type `&str` is checked unless it is listed below as something other than a name.
 #[test]
-fn the_subtree_fixture_is_grantable_and_unambiguous() {
+fn every_file_and_directory_name_fits_a_grant() {
     use caretaker_start_conventions::grant;
 
-    use crate::tree::*;
-    for name in [
-        SUB,
-        INNER,
-        DEEPER,
-        LEAF,
-        OTHER,
-        SECRET,
-        MADE,
-        MADE_DIRECTORY,
-        MOVED,
-        NAVIGATION_KEPT,
-        NAVIGATION_GONE,
-        NAVIGATION_DIRECTORY,
-        NAVIGATION_EMPTY,
-        NAVIGATION_INSIDE,
-        // The `rm -r` subtree. Its names ride in a grant too: the program is *started* with the
-        // one name it is to remove, packed the way every other grant is.
-        RMTREE,
-        RM_KEEP,
-        RM_DOOMED,
-        RM_ONE,
-        RM_TWO,
-        RM_NESTED,
-        RM_LEAF,
-        RM_SOLO,
-        RM_MISSING,
-    ] {
+    let not_names = [
+        // Paths.
+        "ABSOLUTE_INNER",
+        "ABSOLUTE_SECRET",
+        "MOUNT",
+        // A time.
+        "NAVIGATION_TOUCH_AT_RFC3339",
+        // Lines of output.
+        "MANY_FIRST_BATCH",
+        "MANY_SHORT_BATCH",
+        // Command lines.
+        "RG_SEARCH",
+        "RG_NAMED",
+        "RG_SEARCH_THREADED",
+        "RG_SEARCH_FOUR_THREADS",
+    ];
+    let mut found: Vec<&str> = Vec::new();
+    let mut checked: Vec<&str> = Vec::new();
+    for declaration in include_str!("lib.rs").split("pub const ").skip(1) {
+        let Some((name, rest)) = declaration.split_once(':') else {
+            continue;
+        };
+        let Some(rest) = rest.strip_prefix(" &str =") else {
+            continue;
+        };
+        let (statement, _) = rest.split_once(';').expect("declaration ended");
+        let (_, quoted) = statement.split_once('"').expect("a string literal");
+        let (value, _) = quoted.rsplit_once('"').expect("a closed string literal");
+        if not_names.contains(&name) {
+            found.push(name);
+            continue;
+        }
         assert!(
-            grant::fits(name.as_bytes()),
+            grant::fits(value.as_bytes()),
             "{name} cannot ride in a grant"
         );
+        checked.push(name);
     }
+    for name in not_names {
+        assert!(found.contains(&name), "{name} is listed and not declared");
+    }
+    for name in [
+        "LINK_NAME",
+        "SYNC_FILE_NAME",
+        "NAVIGATION_BIND_ALIAS",
+        "PROBE_MOVED",
+    ] {
+        assert!(checked.contains(&name), "{name} was not checked");
+    }
+}
+
+/// The fixture's names must be distinct: a sibling that happened to be spelled like the granted
+/// directory would make the confinement test pass for the wrong reason.
+#[test]
+fn the_subtree_fixture_is_unambiguous() {
+    use crate::tree::*;
     // The post-run host check identifies the attacker's creations by PREFIX, because a run
     // index is appended to each. A fixture name that started with one of those prefixes would
     // be read as an escape, or would hide one.
@@ -349,7 +371,6 @@ fn a_text_frame_and_a_verdict_are_told_apart() {
 /// `every_witness_bit_is_a_distinct_single_bit` checks the bits themselves.
 #[test]
 fn the_attribute_witness_expectation_matches_its_bits() {
-    use caretaker_start_conventions::grant;
     use moho_abi::file_system::extended_attribute;
 
     use crate::attributes::*;
@@ -366,7 +387,6 @@ fn the_attribute_witness_expectation_matches_its_bits() {
     // The witness's fixture has to be usable: two distinct names it can create and rename
     // between, and a name and value the store will actually accept.
     assert_ne!(PROBE, PROBE_MOVED);
-    assert!(grant::fits(PROBE.as_bytes()) && grant::fits(PROBE_MOVED.as_bytes()));
     assert!(extended_attribute::is_valid_name(NAME));
     assert!(VALUE.len() <= extended_attribute::MAXIMUM_VALUE_BYTES);
     // Checked at COMPILE time: both sides are constants, so a fixture that fell back to the

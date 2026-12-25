@@ -5,6 +5,9 @@ the two disks that are not the shared image. `image::for_each` visits the shared
 entry, and `image::verify` checks a staged copy. The doc comments in `src/lib.rs` say what each
 constant is and what reads it.
 
+The stack on this page is [the one that the README describes](../README.md#file_system_fixture): a
+filesystem server, a client, a shell and the caretakers that hold a program to its grant.
+
 ## The root
 
 ```text

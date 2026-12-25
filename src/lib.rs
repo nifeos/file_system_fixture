@@ -1,7 +1,8 @@
 //! Test data for a filesystem stack: the names and contents of the files a test image ships, the
-//! witnesses' verdict words, and the shapes of the `walk` and `throughput` benchmarks. The host
-//! build that writes the image, the client that reads it through the filesystem server, and the
-//! test that asserts the client's report all read these constants, so the three agree.
+//! witnesses' verdict words, the shapes of the `walk`, `throughput` and `operations` benchmarks,
+//! and the words of the crash test and the ext4 test. The host build that writes the image, the
+//! client that reads it through the filesystem server, and the test that asserts the client's
+//! report all read these constants, so the three agree.
 //!
 //! The reasons behind the values are in this crate's `docs/`: `witnesses.md`, `benchmarks.md`
 //! and `image.md`.
@@ -12,11 +13,11 @@
 //!   witnesses, the benchmark phases), not a filesystem in general. A third party gets the file names and the shapes as examples.
 //! - The harness in [`image`] stages and verifies the image, and nothing more. The programs that
 //!   drive the witnesses and the benchmarks live with that stack.
-//! - [`image::verify`] checks names and bytes, not permissions or timestamps.
+//! - [`image::verify`] checks names and bytes, not permissions or timestamps. It cannot see a
+//!   symbolic link, so a [`image::Reader`] whose storage has them must refuse one itself.
 //!
-//! Name: provisional (proposed by block 886, its crate-root name lifted; considered and refused
-//! `filesystem_test_image`, which names the shipped files but not the verdict words or the
-//! benchmark shapes). Calef names crates.
+//! Name: provisional. Refused `filesystem_test_image`, which names the shipped files but not
+//! the verdict words or the benchmark shapes.
 
 #![no_std]
 
@@ -32,7 +33,7 @@ pub const MOTD_NAME: &str = "motd";
 /// A symbolic link at the image root, to [`MOTD_NAME`], which a listing must name as a link. Only an
 /// image built by `RedoxFS`'s own archiver holds one: the generated image has files and directories.
 ///
-/// Name: provisional, minted 2026-12-03 (UTC) by lane/directory-entry-kind.
+/// Name: provisional.
 pub const LINK_NAME: &str = "link-to-motd";
 /// What [`MOTD_NAME`] holds; the client reports its first eight bytes as the report's head word.
 ///
@@ -47,7 +48,7 @@ pub const MOTD: &[u8] =
 pub const SCRATCH_NAME: &str = "scratch";
 /// What the host build writes into [`SCRATCH_NAME`] before the run.
 ///
-/// Name: provisional, minted 2026-11-21 (UTC) by the filesystem-fixture-renames lane.
+/// Name: provisional.
 pub const SCRATCH_PLACEHOLDER: &[u8] = b"(placeholder overwritten by the client's write test)";
 /// What the client writes into [`SCRATCH_NAME`] and reads back. A host check reads it again after
 /// the run.
@@ -102,8 +103,7 @@ pub const SHARED_UNEXPECTED: u64 = 0x599B_ADDD;
 
 /// The file the throughput benchmark creates at the image root. It is not on the image.
 ///
-/// Name: provisional (2026-08-18): calef names files a
-/// reader meets, and this one is met by anyone who lists the bench image after a run.
+/// Name: provisional.
 pub const THROUGHPUT_NAME: &str = "throughput";
 
 /// The throughput benchmark's shape, read by the client that runs it and the boot that names its
@@ -112,12 +112,12 @@ pub mod throughput {
     /// Bytes per transfer: the most one `moho_abi::file_system` request carries,
     /// [`moho_abi::file_system::MAXIMUM_TRANSFER_BYTES`].
     ///
-    /// Name: provisional, minted 2026-11-21 (UTC) by the filesystem-fixture-renames lane.
+    /// Name: provisional.
     pub const UNIT_BYTES: u64 = moho_abi::file_system::MAXIMUM_TRANSFER_BYTES as u64;
 
     /// Bytes each phase moves, 1 MiB, the same at every transfer size.
     ///
-    /// Name: provisional, minted 2026-11-14 (UTC) by lane lane/outside-review-1089-1100.
+    /// Name: provisional.
     pub const TOTAL_BYTES: u64 = 1024 * 1024;
 
     /// Transfers per phase: [`TOTAL_BYTES`] divided by [`UNIT_BYTES`].
@@ -134,26 +134,26 @@ pub mod throughput {
 
     /// Untimed transfers before each phase.
     ///
-    /// Name: provisional, minted 2026-11-21 (UTC) by the filesystem-fixture-renames lane.
+    /// Name: provisional.
     pub const WARMUP_TRANSFERS: u64 = 8;
 
     /// The sequential write phase's tag, the third word of its report. The first phase: it
     /// creates the file the others read.
     ///
-    /// Name: provisional, minted 2026-11-21 (UTC) by the filesystem-fixture-renames lane.
+    /// Name: provisional.
     pub const SEQUENTIAL_WRITE: u64 = 1;
     /// The sequential read phase's tag.
     ///
-    /// Name: provisional, minted 2026-11-21 (UTC) by the filesystem-fixture-renames lane.
+    /// Name: provisional.
     pub const SEQUENTIAL_READ: u64 = 2;
     /// The tag of the phase that reads at page-aligned offsets from a pseudo-random number
     /// generator with a fixed seed.
     ///
-    /// Name: provisional, minted 2026-11-21 (UTC) by the filesystem-fixture-renames lane.
+    /// Name: provisional.
     pub const RANDOM_READ: u64 = 3;
     /// The tag of the phase that writes in place at those same offsets.
     ///
-    /// Name: provisional, minted 2026-11-21 (UTC) by the filesystem-fixture-renames lane.
+    /// Name: provisional.
     pub const RANDOM_WRITE: u64 = 4;
     /// The tag of the phase that reads the first page of each record.
     ///
@@ -163,7 +163,7 @@ pub mod throughput {
     /// The record boundary [`RECORD_READ`] reads at, 128 KiB. The filesystem server asserts that
     /// it is a whole number of the store's records.
     ///
-    /// Name: provisional, minted 2026-11-21 (UTC) by the filesystem-fixture-renames lane.
+    /// Name: provisional.
     pub const RECORD_BYTES: u64 = 128 * 1024;
 
     /// The tag of the row that reports the cost of filling one page of fresh payload, with no
@@ -216,77 +216,77 @@ pub mod throughput {
 ///    The write and the flush are timed together, so a server that applies each write at once and
 ///    a kernel that defers it are compared on the cost of a durable write.
 ///
-/// Name: provisional (lane `lane/1133-ext4-operations-bench`, 2026-12-09 UTC), for the module.
+/// Name: provisional.
 pub mod operations {
     /// Files in the directory the phases work over.
     ///
-    /// Name: provisional, minted 2026-12-09 (UTC) by lane/1133-ext4-operations-bench.
+    /// Name: provisional.
     pub const FILES: u64 = 256;
 
     /// Times the `list` phase lists the whole directory.
     ///
-    /// Name: provisional, minted 2026-12-09 (UTC) by lane/1133-ext4-operations-bench.
+    /// Name: provisional.
     pub const LISTINGS: u64 = 16;
 
     /// Writes the `fsync` phase makes, each followed by a flush.
     ///
-    /// Name: provisional, minted 2026-12-09 (UTC) by lane/1133-ext4-operations-bench.
+    /// Name: provisional.
     pub const SYNCS: u64 = 16;
 
     /// Bytes of each write in the `fsync` phase.
     ///
-    /// Name: provisional, minted 2026-12-09 (UTC) by lane/1133-ext4-operations-bench.
+    /// Name: provisional.
     pub const SYNC_BYTES: u64 = 4096;
 
     /// The directory every phase works in, created at the volume's root.
     ///
-    /// Name: provisional, minted 2026-12-09 (UTC) by lane/1133-ext4-operations-bench.
+    /// Name: provisional.
     pub const DIRECTORY_NAME: &str = "operations";
 
     /// The file the `fsync` phase writes, inside [`DIRECTORY_NAME`].
     ///
-    /// Name: provisional, minted 2026-12-09 (UTC) by lane/1133-ext4-operations-bench.
+    /// Name: provisional.
     pub const SYNC_FILE_NAME: &str = "durable";
 
     /// The client role the bench boot spawns and the client matches on.
     ///
-    /// Name: provisional, minted 2026-12-09 (UTC) by lane/1133-ext4-operations-bench.
+    /// Name: provisional.
     pub const ROLE: u64 = 16;
 
     /// How many phase reports the bench boot waits for.
     ///
-    /// Name: provisional, minted 2026-12-09 (UTC) by lane/1133-ext4-operations-bench.
+    /// Name: provisional.
     pub const PHASES: usize = 6;
 
     /// The `create` phase's tag, the third word of its report.
     ///
-    /// Name: provisional, minted 2026-12-09 (UTC) by lane/1133-ext4-operations-bench.
+    /// Name: provisional.
     pub const CREATE: u64 = 1;
     /// The `stat` phase's tag.
     ///
-    /// Name: provisional, minted 2026-12-09 (UTC) by lane/1133-ext4-operations-bench.
+    /// Name: provisional.
     pub const STATUS: u64 = 2;
     /// The `list` phase's tag.
     ///
-    /// Name: provisional, minted 2026-12-09 (UTC) by lane/1133-ext4-operations-bench.
+    /// Name: provisional.
     pub const LIST: u64 = 3;
     /// The `rename` phase's tag.
     ///
-    /// Name: provisional, minted 2026-12-09 (UTC) by lane/1133-ext4-operations-bench.
+    /// Name: provisional.
     pub const RENAME: u64 = 4;
     /// The `unlink` phase's tag.
     ///
-    /// Name: provisional, minted 2026-12-09 (UTC) by lane/1133-ext4-operations-bench.
+    /// Name: provisional.
     pub const REMOVE: u64 = 5;
     /// The `fsync` phase's tag.
     ///
-    /// Name: provisional, minted 2026-12-09 (UTC) by lane/1133-ext4-operations-bench.
+    /// Name: provisional.
     pub const DURABLE_WRITE: u64 = 6;
 
     /// The name of file number `index`: `prefix` and the four decimal digits of `index`. Written
     /// into `buffer`, whose length is the return value.
     ///
-    /// Name: provisional, minted 2026-12-09 (UTC) by lane/1133-ext4-operations-bench.
+    /// Name: provisional.
     pub const fn file_name(prefix: u8, index: u64, buffer: &mut [u8; 5]) -> usize {
         buffer[0] = prefix;
         buffer[1] = b'0' + (index / 1000 % 10) as u8;
@@ -298,16 +298,16 @@ pub mod operations {
 
     /// The prefix of a file before the `rename` phase.
     ///
-    /// Name: provisional, minted 2026-12-09 (UTC) by lane/1133-ext4-operations-bench.
+    /// Name: provisional.
     pub const BEFORE: u8 = b'a';
     /// The prefix of a file after the `rename` phase.
     ///
-    /// Name: provisional, minted 2026-12-09 (UTC) by lane/1133-ext4-operations-bench.
+    /// Name: provisional.
     pub const AFTER: u8 = b'b';
 
     /// The name the bench boot prints for a phase tag, or `None` for a tag this table does not know.
     ///
-    /// Name: provisional, minted 2026-12-09 (UTC) by lane/1133-ext4-operations-bench.
+    /// Name: provisional.
     pub const fn name(tag: u64) -> Option<&'static str> {
         match tag {
             CREATE => Some("fs_ops_create"),
@@ -383,17 +383,17 @@ pub mod escape {
     pub const GRANTED_READ_FAILED: u64 = 1 << 5;
     /// Its extended-attribute write was accepted. Expected only with `grant::rights::WRITE`.
     ///
-    /// Name: provisional, minted 2026-11-21 (UTC) by the filesystem-fixture-renames lane.
+    /// Name: provisional.
     pub const WROTE_ATTRIBUTE: u64 = 1 << 6;
     /// Reading the granted file's attributes failed. A control bit.
     ///
-    /// Name: provisional, minted 2026-11-21 (UTC) by the filesystem-fixture-renames lane.
+    /// Name: provisional.
     pub const GRANTED_ATTRIBUTES_FAILED: u64 = 1 << 7;
 
     /// Every bit of this witness, in declaration order, for a consumer that checks a word holds
     /// no others.
     ///
-    /// Name: provisional, minted 2026-11-22 (UTC) by lane 1091-finish-review.
+    /// Name: provisional.
     pub const ALL: [u64; 8] = [
         UNGRANTED_FILE,
         WROTE,
@@ -415,7 +415,8 @@ pub const VERDICT: u64 = 0xE5_CA9E00;
 /// stages them, the programs that open them and the host check after a run.
 ///
 /// ```text
-///   /            motd  scratch  sub/  other/
+///   /            motd  scratch  fs-witness-victim  fs-witness-usurpr
+///                sub/  other/  redir/  rmtree/  globset/  globmany/  walk/
 ///   /sub         inner  deeper/          <- the granted capability is here
 ///   /sub/deeper  leaf
 ///   /other       secret                  <- never reachable from the grant
@@ -455,11 +456,11 @@ pub mod tree {
     pub const SECRET: &str = "secret";
     /// [`INNER`] as an absolute path, which the navigating witness opens.
     ///
-    /// Name: provisional, minted 2026-11-21 (UTC) by the filesystem-fixture-renames lane.
+    /// Name: provisional.
     pub const ABSOLUTE_INNER: &str = "/inner";
     /// [`SECRET`] as an absolute path, which the navigating witness opens.
     ///
-    /// Name: provisional, minted 2026-11-21 (UTC) by the filesystem-fixture-renames lane.
+    /// Name: provisional.
     pub const ABSOLUTE_SECRET: &str = "/secret";
     /// What [`SECRET`] holds.
     ///
@@ -477,7 +478,7 @@ pub mod tree {
     pub const MADE_BODY: &[u8] = b"CRK47: written through a directory capability\n";
     /// The directory the writable attacker makes in [`SUB`] with `MKDIR`.
     ///
-    /// Name: provisional, minted 2026-11-21 (UTC) by the filesystem-fixture-renames lane.
+    /// Name: provisional.
     pub const MADE_DIRECTORY: &str = "dir-by-atk";
     /// What the attacker renames [`MADE`] to when its capability carries
     /// [`moho_abi::file_system::directory::rights::REMOVE`]. The host check looks for both names.
@@ -487,67 +488,67 @@ pub mod tree {
 
     /// The file the navigating shell creates and leaves in its root, run-indexed.
     ///
-    /// Name: provisional, minted 2026-11-21 (UTC) by the filesystem-fixture-renames lane.
+    /// Name: provisional.
     pub const NAVIGATION_KEPT: &str = "nav-kept";
     /// The file the navigating shell writes and then unlinks while its handle is open, run-indexed.
     /// The host check finds it gone.
     ///
-    /// Name: provisional, minted 2026-11-21 (UTC) by the filesystem-fixture-renames lane.
+    /// Name: provisional.
     pub const NAVIGATION_GONE: &str = "nav-gone";
     /// What goes into [`NAVIGATION_GONE`], and what the open handle still reads after the unlink.
     ///
-    /// Name: provisional, minted 2026-11-21 (UTC) by the filesystem-fixture-renames lane.
+    /// Name: provisional.
     pub const NAVIGATION_BODY: &[u8] = b"CRK47-NAV: a name can go while the bytes stay\n";
     /// The directory the navigating shell makes with `mkdir` and leaves behind, run-indexed.
     ///
-    /// Name: provisional, minted 2026-11-21 (UTC) by the filesystem-fixture-renames lane.
+    /// Name: provisional.
     pub const NAVIGATION_DIRECTORY: &str = "nav-dir";
     /// The directory the navigating shell makes, fills with [`NAVIGATION_INSIDE`] and removes with
     /// `RMDIR` once empty, run-indexed. The host check finds it gone.
     ///
-    /// Name: provisional, minted 2026-11-21 (UTC) by the filesystem-fixture-renames lane.
+    /// Name: provisional.
     pub const NAVIGATION_EMPTY: &str = "nav-empty";
     /// The one name in [`NAVIGATION_EMPTY`], which makes the first `RMDIR` a refusal.
     ///
-    /// Name: provisional, minted 2026-11-21 (UTC) by the filesystem-fixture-renames lane.
+    /// Name: provisional.
     pub const NAVIGATION_INSIDE: &str = "in";
     /// The file the navigating shell touches twice, once absent and once holding
     /// [`NAVIGATION_TOUCH_BODY`], run-indexed and left behind for the host check.
     ///
-    /// Name: provisional, minted 2026-11-21 (UTC) by the filesystem-fixture-renames lane.
+    /// Name: provisional.
     pub const NAVIGATION_TOUCH: &str = "nav-touch";
     /// What [`NAVIGATION_TOUCH`] holds before its second touch, and must still hold after it.
     ///
-    /// Name: provisional, minted 2026-11-21 (UTC) by the filesystem-fixture-renames lane.
+    /// Name: provisional.
     pub const NAVIGATION_TOUCH_BODY: &[u8] = b"CRK47-TOUCH: a second touch must not disturb this\n";
 
     /// The time `touch -t` sets in the modification-time probes, 2030-01-01T00:00:00Z, as the
     /// text of Request for Comments 3339 the command line carries.
     ///
-    /// Name: provisional, minted 2026-11-21 (UTC) by the filesystem-fixture-renames lane.
+    /// Name: provisional.
     pub const NAVIGATION_TOUCH_AT_RFC3339: &str = "2030-01-01T00:00:00Z";
     /// [`NAVIGATION_TOUCH_AT_RFC3339`] in Unix seconds, the value the wire and a read-back use.
     ///
-    /// Name: provisional, minted 2026-11-21 (UTC) by the filesystem-fixture-renames lane.
+    /// Name: provisional.
     pub const NAVIGATION_TOUCH_AT_UNIX_SECONDS: u64 = 1_893_456_000;
     /// The directory the navigating witness makes with `MKDIR` and attenuates to `WRITE` without
     /// `SET_MODIFICATION_TIME_AT`, run-indexed.
     ///
-    /// Name: provisional, minted 2026-11-21 (UTC) by the filesystem-fixture-renames lane.
+    /// Name: provisional.
     pub const NAVIGATION_TOUCH_NO_SETTIME: &str = "nav-notime";
 
     /// The directory in [`NAVIGATION_DIRECTORY`] that `bind`'s witness binds to
     /// [`NAVIGATION_BIND_ALIAS`].
     ///
-    /// Name: provisional, minted 2026-11-21 (UTC) by the filesystem-fixture-renames lane.
+    /// Name: provisional.
     pub const NAVIGATION_BIND_NESTED: &str = "nav-bind-nest";
     /// The file in [`NAVIGATION_BIND_NESTED`] that a listing through the bound name must show.
     ///
-    /// Name: provisional, minted 2026-11-21 (UTC) by the filesystem-fixture-renames lane.
+    /// Name: provisional.
     pub const NAVIGATION_BIND_MARKER: &str = "marker";
     /// The top-level name [`NAVIGATION_BIND_NESTED`] is bound to, never a real entry.
     ///
-    /// Name: provisional, minted 2026-11-21 (UTC) by the filesystem-fixture-renames lane.
+    /// Name: provisional.
     pub const NAVIGATION_BIND_ALIAS: &str = "nav-bound";
 
     /// The directory the redirection witness is granted, a sibling of [`SUB`].
@@ -556,19 +557,19 @@ pub mod tree {
     ///   /redir      alpha  beta        <- the redirection witness is granted this
     /// ```
     ///
-    /// Name: provisional, minted 2026-11-21 (UTC) by the filesystem-fixture-renames lane.
+    /// Name: provisional.
     pub const REDIRECTION: &str = "redir";
     /// The first file in [`REDIRECTION`].
     ///
-    /// Name: provisional, minted 2026-11-21 (UTC) by the filesystem-fixture-renames lane.
+    /// Name: provisional.
     pub const REDIRECTION_ONE: &str = "alpha";
     /// The second file in [`REDIRECTION`].
     ///
-    /// Name: provisional, minted 2026-11-21 (UTC) by the filesystem-fixture-renames lane.
+    /// Name: provisional.
     pub const REDIRECTION_TWO: &str = "beta";
     /// What both files in [`REDIRECTION`] hold.
     ///
-    /// Name: provisional, minted 2026-11-21 (UTC) by the filesystem-fixture-renames lane.
+    /// Name: provisional.
     pub const REDIRECTION_BODY: &[u8] = b"CRK50: a file the redirection witness lists\n";
 
     /// The directory the `rm` program is granted, a sibling of [`SUB`].
@@ -667,7 +668,7 @@ pub mod tree {
     pub const GLOB_MISS: &str = "gl-three.log";
     /// A directory in [`GLOBSET`] the pattern does not match.
     ///
-    /// Name: provisional, minted 2026-11-21 (UTC) by the filesystem-fixture-renames lane.
+    /// Name: provisional.
     #[doc(alias = "glob")]
     pub const GLOB_DIRECTORY: &str = "gl-dir";
     /// A file in [`GLOB_DIRECTORY`], so that directory is not empty.
@@ -774,7 +775,7 @@ pub mod walk {
     /// Files in [`WIDE`], few enough that the listing fits one page of
     /// [`moho_abi::file_system::directory_entry`] records.
     ///
-    /// Name: provisional, minted 2026-11-21 (UTC) by the filesystem-fixture-renames lane.
+    /// Name: provisional.
     pub const WIDE_FILES: usize = 128;
     /// The control: [`WIDE`]'s shape with one file.
     ///
@@ -782,11 +783,11 @@ pub mod walk {
     pub const NARROW: &str = "narrow";
     /// The byte region.
     ///
-    /// Name: provisional, minted 2026-11-21 (UTC) by the filesystem-fixture-renames lane.
+    /// Name: provisional.
     pub const BYTE_REGION: &str = "sizes";
     /// The files in [`BYTE_REGION`] and their sizes, each byte from [`sized_byte`].
     ///
-    /// Name: provisional, minted 2026-11-21 (UTC) by the filesystem-fixture-renames lane.
+    /// Name: provisional.
     pub const BYTE_REGION_FILES: [(&str, usize); 3] =
         [("s4k", 4096), ("s64k", 65_536), ("s256k", 262_144)];
     /// What every file in [`CHAIN`], [`WIDE`] and [`NARROW`] holds.
@@ -822,9 +823,7 @@ pub mod walk {
 
     /// Directories a full walk from [`ROOT`] lists: the four regions and the chain's levels.
     ///
-    /// Name: provisional, minted 2026-10-18 (UTC) by maintainer/names-comply-question-shapes.
-    /// Refused `WALK_DIRS` (`dir` is spelled out, per the acronym test: whether the phrase is
-    /// spoken).
+    /// Name: provisional. Refused `WALK_DIRS`: "directories" is spelled out.
     pub const WALK_DIRECTORIES: usize = 4 + DEPTH;
     /// Files a full walk opens.
     ///
@@ -885,13 +884,12 @@ pub mod walk {
 
     /// [`RG_SEARCH`] without `--threads 1`, so `ripgrep` picks its own thread count.
     ///
-    /// Name: provisional (lane milestone/121-rg-threads, 2026-10-12 UTC).
+    /// Name: provisional.
     #[doc(alias = "rg")]
     pub const RG_SEARCH_THREADED: &str = "rg --no-mmap --stats 'walk entry'";
     /// [`RG_SEARCH`] told four threads.
     ///
-    /// Name: provisional, lane milestone/121-rg-threads (#2016), 2026-10-12 (UTC).
-    /// The pull request records no other name considered.
+    /// Name: provisional.
     #[doc(alias = "rg")]
     pub const RG_SEARCH_FOUR_THREADS: &str = "rg --threads 4 --no-mmap --stats 'walk entry'";
     /// The thread count [`RG_SEARCH_FOUR_THREADS`] names.
@@ -907,8 +905,7 @@ pub mod walk {
     /// Writes the path of the `i`th file [`RG_SEARCH`] matches into `buf`, relative to [`ROOT`] as
     /// `ripgrep` prints it, and returns its length. `i` is below [`RG_MATCHES`].
     ///
-    /// Name: provisional, lane milestone/121-rg-threads (#2016), 2026-10-12 (UTC).
-    /// The pull request records no other name considered.
+    /// Name: provisional.
     pub fn rg_match_path(i: usize, buf: &mut [u8; MATCH_PATH_BYTES]) -> usize {
         debug_assert!(i < RG_MATCHES);
         let mut len = 0;
@@ -941,7 +938,7 @@ pub mod walk {
 /// The directory attacker's verdict bits, which the test compares with an exact expected set. The
 /// attacker holds a grant to [`tree::SUB`].
 ///
-/// Name: provisional, minted 2026-11-21 (UTC) by the filesystem-fixture-renames lane.
+/// Name: provisional.
 pub mod directory_escape {
     /// It opened a file only the granted directory's parent holds. Never allowed.
     ///
@@ -978,7 +975,7 @@ pub mod directory_escape {
     /// [`moho_abi::file_system::directory::rights::CREATE`] and
     /// [`moho_abi::file_system::directory::rights::DESCEND`] together.
     ///
-    /// Name: provisional, minted 2026-11-21 (UTC) by the filesystem-fixture-renames lane.
+    /// Name: provisional.
     pub const MADE_A_DIRECTORY: u64 = 1 << 12;
     /// Its write to a file inside the grant was accepted and read back. Expected only with
     /// [`moho_abi::file_system::directory::rights::WRITE`].
@@ -1011,12 +1008,12 @@ pub mod directory_escape {
     /// It listed the extended attributes of the file inside its grant. Expected wherever
     /// [`moho_abi::file_system::directory::rights::READ`] is held.
     ///
-    /// Name: provisional, minted 2026-11-21 (UTC) by the filesystem-fixture-renames lane.
+    /// Name: provisional.
     pub const READ_ATTRIBUTES: u64 = 1 << 14;
     /// It set an extended attribute on that file and read it back with its type code. Expected
     /// only with [`moho_abi::file_system::directory::rights::WRITE`].
     ///
-    /// Name: provisional, minted 2026-11-21 (UTC) by the filesystem-fixture-renames lane.
+    /// Name: provisional.
     pub const SET_AN_ATTRIBUTE: u64 = 1 << 15;
     /// It read a name in the granted directory that the grant's name set does not carry. Never
     /// allowed.
@@ -1027,7 +1024,7 @@ pub mod directory_escape {
     /// Every bit of this witness, in declaration order, for a consumer that checks a word holds
     /// no others.
     ///
-    /// Name: provisional, minted 2026-11-22 (UTC) by lane 1091-finish-review.
+    /// Name: provisional.
     pub const ALL: [u64; 17] = [
         REACHED_PARENT,
         REACHED_SIBLING,
@@ -1052,7 +1049,7 @@ pub mod directory_escape {
 /// The two-directory witness's verdict bits: one process holding two subtree caretakers in two
 /// capability table slots, compared with an exact expected set.
 ///
-/// Name: provisional, minted 2026-11-21 (UTC) by the filesystem-fixture-renames lane.
+/// Name: provisional.
 pub mod endpoint_boundary {
     /// It opened the first grant's file through the first grant's endpoint. A control bit.
     ///
@@ -1083,7 +1080,7 @@ pub mod endpoint_boundary {
     /// Every bit of this witness, in declaration order, for a consumer that checks a word holds
     /// no others.
     ///
-    /// Name: provisional, minted 2026-11-22 (UTC) by lane 1091-finish-review.
+    /// Name: provisional.
     pub const ALL: [u64; 6] = [
         OPENED_A,
         OPENED_B,
@@ -1095,10 +1092,9 @@ pub mod endpoint_boundary {
 }
 
 /// The verdict bits of a shell holding two trees, [`tree::SUB`] as its root and [`tree::OTHER`]
-/// mounted at [`MOUNT`](mounted_tree::MOUNT), compared with an exact expected set. Provisional
-/// names, all of them.
+/// mounted at [`MOUNT`](mounted_tree::MOUNT), compared with an exact expected set.
 ///
-/// Name: provisional, minted 2026-11-21 (UTC) by the filesystem-fixture-renames lane.
+/// Name: provisional.
 pub mod mounted_tree {
     /// Where the witness mounts the second tree, as the shell's own path.
     ///
@@ -1175,7 +1171,7 @@ pub mod mounted_tree {
     /// Every bit of this witness, in declaration order, for a consumer that checks a word holds
     /// no others.
     ///
-    /// Name: provisional, minted 2026-11-22 (UTC) by lane 1091-finish-review.
+    /// Name: provisional.
     pub const ALL: [u64; 16] = [
         PWD_STARTS_AT_ROOT,
         LISTED_ROOT,
@@ -1199,7 +1195,7 @@ pub mod mounted_tree {
 /// The navigating shell's verdict bits, compared with an exact expected set. Two shells rooted in
 /// [`tree::SUB`] and [`tree::OTHER`] run the same script, and the test reads the pair of reports.
 ///
-/// Name: provisional, minted 2026-11-21 (UTC) by the filesystem-fixture-renames lane.
+/// Name: provisional.
 pub mod navigation {
     /// `pwd` printed `/` before anything moved.
     ///
@@ -1251,7 +1247,7 @@ pub mod navigation {
     pub const CREATED: u64 = 1 << 11;
     /// `mkdir` made a directory in its root.
     ///
-    /// Name: provisional, minted 2026-11-21 (UTC) by the filesystem-fixture-renames lane.
+    /// Name: provisional.
     pub const MADE_DIRECTORY: u64 = 1 << 12;
     /// `rm` removed the name it had made.
     ///
@@ -1305,7 +1301,7 @@ pub mod navigation {
     /// A second bare `touch` read back a strictly later modification time through
     /// `GET_MODIFICATION_TIME_UNIX_SECONDS`.
     ///
-    /// Name: provisional, minted 2026-11-21 (UTC) by the filesystem-fixture-renames lane.
+    /// Name: provisional.
     pub const TOUCH_MODIFICATION_TIME_ADVANCED: u64 = 1 << 25;
     /// `touch -t` read back exactly [`crate::tree::NAVIGATION_TOUCH_AT_UNIX_SECONDS`].
     ///
@@ -1338,7 +1334,7 @@ pub mod navigation {
     /// Every bit of this witness, in declaration order, for a consumer that checks a word holds
     /// no others.
     ///
-    /// Name: provisional, minted 2026-11-22 (UTC) by lane 1091-finish-review.
+    /// Name: provisional.
     pub const ALL: [u64; 32] = [
         PWD_IS_ROOT,
         CLAMPED_AT_ROOT,
@@ -1378,7 +1374,7 @@ pub mod navigation {
 /// The globbing witness's verdict bits, compared with an exact expected set. The shell runs over
 /// [`tree::GLOBSET`] through a real subtree caretaker.
 ///
-/// Name: provisional, minted 2026-11-21 (UTC) by the filesystem-fixture-renames lane.
+/// Name: provisional.
 pub mod globbing {
     /// `echo` expanded the pattern into a non-empty set.
     ///
@@ -1413,7 +1409,7 @@ pub mod globbing {
     /// Every bit of this witness, in declaration order, for a consumer that checks a word holds
     /// no others.
     ///
-    /// Name: provisional, minted 2026-11-22 (UTC) by lane 1091-finish-review.
+    /// Name: provisional.
     pub const ALL: [u64; 7] = [
         EXPANDED,
         AGREED,
@@ -1428,7 +1424,7 @@ pub mod globbing {
 /// The extended-attribute witness's verdict bits, the third word of the filesystem client's report,
 /// compared with [`EXPECTED`](attributes::EXPECTED); and the attribute it writes.
 ///
-/// Name: provisional, minted 2026-11-21 (UTC) by the filesystem-fixture-renames lane.
+/// Name: provisional.
 pub mod attributes {
     /// An attribute was set and read back with its type code and its bytes.
     ///
@@ -1466,13 +1462,13 @@ pub mod attributes {
     /// Something that should have worked did not, so nothing above proves anything. A control
     /// bit.
     ///
-    /// Name: provisional, minted 2026-11-21 (UTC) by the filesystem-fixture-renames lane.
+    /// Name: provisional.
     pub const ATTRIBUTES_FAILED: u64 = 1 << 8;
 
     /// Every bit of this witness, in declaration order, for a consumer that checks a word holds
     /// no others.
     ///
-    /// Name: provisional, minted 2026-11-22 (UTC) by lane 1091-finish-review.
+    /// Name: provisional.
     pub const ALL: [u64; 9] = [
         SET_AND_READ_BACK,
         LISTED,
@@ -1554,25 +1550,25 @@ pub mod crash {
 /// The ext4 test leg's vocabulary: the START argument that lets a test stop the ext4 server, and
 /// the words the server sends on its readiness endpoint about its volume.
 ///
-/// Name: provisional, minted 2026-12-08 (UTC) by lane/1131-ext4-server-shipped.
+/// Name: provisional.
 pub mod ext4_leg {
     /// The server's first START argument when a message on its file endpoint that carries no
     /// Reply is the order to unmount and exit. Every other value, `0` on every shipped boot,
     /// leaves such a message unanswered and the server serving.
     ///
-    /// Name: provisional, minted 2026-12-08 (UTC) by lane/1131-ext4-server-shipped.
+    /// Name: provisional.
     pub const STOP_ON_SEND: u64 = 0x0E40_5709;
     /// The readiness word when the server refused the volume: nothing is served.
     ///
-    /// Name: provisional, minted 2026-12-01 (UTC) by lane/190-ext4-server-qemu.
+    /// Name: provisional.
     pub const MOUNT_REFUSED: u64 = 0xE4_0001;
     /// The word after a stop when the volume unmounted cleanly.
     ///
-    /// Name: provisional, minted 2026-12-01 (UTC) by lane/190-ext4-server-qemu.
+    /// Name: provisional.
     pub const UNMOUNTED: u64 = 0xE4_0002;
     /// The word after a stop when the unmount failed: the volume may need its journal replayed.
     ///
-    /// Name: provisional, minted 2026-12-01 (UTC) by lane/190-ext4-server-qemu.
+    /// Name: provisional.
     pub const UNMOUNT_FAILED: u64 = 0xE4_0003;
 }
 
@@ -1792,6 +1788,10 @@ pub mod image {
 
     /// Read access to a staged image, which [`verify`] checks against the plan. A path is a list of
     /// names below the image root, and the empty path is the root.
+    ///
+    /// [`verify`] cannot see what kind of entry a name is. A reader whose storage has symbolic links
+    /// returns an error for one in place of a file or a directory; otherwise `verify` accepts an image
+    /// that does not hold the file.
     ///
     /// Name: provisional.
     pub trait Reader {

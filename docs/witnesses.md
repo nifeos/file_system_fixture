@@ -4,6 +4,9 @@ A witness is a program that runs inside the guest with some grant, tries things,
 got through. This page holds the reasons behind each witness's words. The doc comments in
 `src/lib.rs` say what each constant is and what reads it.
 
+The stack on this page is [the one that the README describes](../README.md#file_system_fixture): a
+filesystem server, a client, a shell and the caretakers that hold a program to its grant.
+
 ## A bitmap, not a pass or a fail
 
 Every witness reports a bitmap, and each bit says one specific thing happened. The test asserts an

@@ -4,6 +4,9 @@ Three benchmarks read this crate: the throughput benchmark (`throughput`), the w
 (`walk`) and the file operations benchmark (`operations`). This page holds the reasons behind their
 numbers. The doc comments in `src/lib.rs` say what each constant is and what reads it.
 
+The stack on this page is [the one that the README describes](../README.md#file_system_fixture): a
+filesystem server, a client, a shell and the caretakers that hold a program to its grant.
+
 ## Throughput
 
 ### The transfer unit is the whole file channel
