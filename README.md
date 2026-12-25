@@ -119,9 +119,8 @@ A test marked `should panic ... ok` passes when the code under test refuses its 
   witnesses and the benchmarks against a staged image live with that stack, so a third party can
   check that its filesystem holds the image but must write its own witnesses.
 - `image::verify` checks names and bytes, not permissions or timestamps, and lets the root hold
-  names the plan does not.
-- The harness follows symbolic links, so `verify` accepts a link to an identical file or directory
-  in its place. [#20](https://github.com/nifeos/file_system_fixture/issues/20) tracks it.
+  names the plan does not. It cannot see a symbolic link: the host harness refuses one, and another
+  `Reader` must do so itself.
 
 ## Minimum Rust version
 

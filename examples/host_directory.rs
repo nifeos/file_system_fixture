@@ -8,6 +8,7 @@
 //! `stage` writes the image into `DIRECTORY`, which must be empty or absent, and then verifies it.
 //! `verify` only reads, so it checks an image something else staged: a filesystem under test
 //! mounted at `DIRECTORY`, or a disk image a host tool wrote and the system under test mounted.
+//! A symbolic link in place of an entry is refused; `DIRECTORY` itself may be one.
 
 use std::fs::{self, File};
 use std::io::{self, Read, Seek, SeekFrom};
@@ -44,21 +45,46 @@ pub fn stage(root: &Path) -> io::Result<()> {
     })
 }
 
-/// A host directory read through `std::fs`.
+/// Fails unless `path` itself, not what a link at it points to, is of the `wanted` kind.
+fn refuse_other_kind(
+    path: &Path,
+    wanted: &str,
+    is_wanted: fn(&fs::FileType) -> bool,
+) -> io::Result<()> {
+    let kind = fs::symlink_metadata(path)?.file_type();
+    if is_wanted(&kind) {
+        Ok(())
+    } else if kind.is_symlink() {
+        Err(io::Error::other(format!(
+            "is a symbolic link, and the image holds {wanted}"
+        )))
+    } else {
+        Err(io::Error::other(format!("is not {wanted}")))
+    }
+}
+
+/// A host directory read through `std::fs`. A link in place of an entry is refused; the root itself
+/// may be one.
 struct Host<'a>(&'a Path);
 
 impl Reader for Host<'_> {
     type Error = io::Error;
 
     fn list(&mut self, path: &[&[u8]], name: &mut dyn FnMut(&[u8])) -> io::Result<()> {
-        for entry in fs::read_dir(join(self.0, path))? {
+        let directory = join(self.0, path);
+        if !path.is_empty() {
+            refuse_other_kind(&directory, "a directory", fs::FileType::is_dir)?;
+        }
+        for entry in fs::read_dir(directory)? {
             name(entry?.file_name().as_encoded_bytes());
         }
         Ok(())
     }
 
     fn read(&mut self, path: &[&[u8]], offset: usize, buf: &mut [u8]) -> io::Result<usize> {
-        let mut file = File::open(join(self.0, path))?;
+        let path = join(self.0, path);
+        refuse_other_kind(&path, "a regular file", fs::FileType::is_file)?;
+        let mut file = File::open(path)?;
         file.seek(SeekFrom::Start(offset as u64))?;
         file.read(buf)
     }

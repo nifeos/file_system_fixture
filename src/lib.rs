@@ -12,7 +12,8 @@
 //!   witnesses, the benchmark phases), not a filesystem in general. A third party gets the file names and the shapes as examples.
 //! - The harness in [`image`] stages and verifies the image, and nothing more. The programs that
 //!   drive the witnesses and the benchmarks live with that stack.
-//! - [`image::verify`] checks names and bytes, not permissions or timestamps.
+//! - [`image::verify`] checks names and bytes, not permissions or timestamps. It cannot see a
+//!   symbolic link, so a [`image::Reader`] whose storage has them must refuse one itself.
 //!
 //! Name: provisional (proposed by block 886, its crate-root name lifted; considered and refused
 //! `filesystem_test_image`, which names the shipped files but not the verdict words or the
@@ -1792,6 +1793,10 @@ pub mod image {
 
     /// Read access to a staged image, which [`verify`] checks against the plan. A path is a list of
     /// names below the image root, and the empty path is the root.
+    ///
+    /// [`verify`] cannot see what kind of entry a name is. A reader whose storage has symbolic links
+    /// returns an error for one in place of a file or a directory; otherwise `verify` accepts an image
+    /// that does not hold the file.
     ///
     /// Name: provisional.
     pub trait Reader {
