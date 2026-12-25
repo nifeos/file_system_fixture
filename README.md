@@ -8,19 +8,20 @@
 Test data for a filesystem stack, kept in one place so the programs that touch it agree. It holds
 the names and contents of the files a test image ships, the verdict words of the witnesses that
 probe the stack from inside a guest, and the shapes of the walk, throughput and operations
-benchmarks. `no_std`. It has two dependencies: `moho_abi`, for the `file_system` protocols it
-targets, and `caretaker_start_conventions`, for the grant limit every file and directory name must
-fit. The stack's QEMU tests are its first user: the host build that writes the image, the in-guest
-client that reads and writes it and the test that asserts the client's report all read the same
-constants.
+benchmarks. `no_std`. It has one dependency, `moho_abi`, for the `file_system` protocols it targets.
+Its tests and the example below also use `caretaker_start_conventions`, for the grant limit every
+file and directory name must fit. The stack's QEMU tests are its first user: the host build that
+writes the image, the in-guest client that reads and writes it and the test that asserts the
+client's report all read the same constants.
 
-It is not a wire contract. The kernel's default build and the initial program do not link it,
-while the kernel's optional `bench` feature compiles it in for the filesystem benchmarks. Several
-other programs compile it in. The host image builder stages its files. The partitioner and the
-filesystem maker, which ship in the disk tools, take the blank layout from `moho_abi::blank_disk`
-and write its test disk names. The filesystem server asserts its record size and its crash cut,
-and the shell links the witness words. Each use is a test hook or a test layout. The protocol words
-(`READY`, `DESCENT_REFUSED`, the `rm` status convention) are in `moho_abi::file_system`.
+It is not a wire contract. The kernel's default build and the initial program do not link it, while
+the kernel's optional `bench` feature compiles it in for the filesystem benchmarks. Several other
+programs compile it in. The host image builder stages its files. The partitioner and the filesystem
+maker, which ship in the disk tools, take the blank layout from `moho_abi::blank_disk` and write its
+test disk names. The filesystem server asserts its record size and its crash cut, and the shell
+links the witness words. Each use is a test hook or a test layout. The protocol words are elsewhere:
+`READY` and `DESCENT_REFUSED` in `caretaker_start_conventions`, and the `rm` status convention in
+`moho_abi::grant::rm_report`.
 
 ## EXAMPLES
 
@@ -37,9 +38,24 @@ assert_eq!(escape::UNGRANTED_FILE.count_ones(), 1);
 
 ## What is proven
 
-Nothing is machine-checked: there are no Kani harnesses. The crate's tests check every name against
-`caretaker_start_conventions::grant::fits` and the witnesses' bits for overlap. The tests that check the
-staged glob names against a glob matcher live with the matcher.
+Nothing is machine-checked: there are no Kani harnesses. The proofs badge reports the shared proof
+workflow, which finds no harness here, so the parts of the stranger test about Kani and
+falsification patches do not apply. The crate's tests check the witnesses' bits for overlap, and
+check the names in the image plan and most of the others against
+`caretaker_start_conventions::grant::fits`. The tests that check the staged glob names against a
+glob matcher live with the matcher.
+
+## Using the crate
+
+The crate is test data and is not on crates.io. Take it from this repository:
+
+```sh
+cargo add --git https://github.com/nifeos/file_system_fixture file_system_fixture
+```
+
+The example above also needs `caretaker_start_conventions`, at the revision that `Cargo.toml` names
+under `[dev-dependencies]`. `cargo doc --no-deps --open` in a clone builds the documentation of
+every item.
 
 ## What it holds
 
@@ -58,8 +74,9 @@ staged glob names against a glob matcher live with the matcher.
 - Benchmarks: `throughput` fixes the transfer unit (`moho_abi::file_system::MAXIMUM_TRANSFER_BYTES`),
   the bytes per phase and the phase tags, `walk` fixes the tree a walk measures, and `operations`
   fixes the create, stat, list, rename, unlink and fsync phases over 256 files.
-- Names ride in grants, so every file and directory name here fits `caretaker_start_conventions::grant::fits`;
-  the crate's tests check that against the contract, and check the witnesses' bits for overlap.
+- Names ride in grants, so every file and directory name here fits
+  `caretaker_start_conventions::grant::fits`; the crate's tests check most of them, and
+  [#19](https://github.com/nifeos/file_system_fixture/issues/19) tracks the rest.
 
 The doc comments say what each item is and what reads it. The reasons behind the values are in
 [docs/witnesses.md](docs/witnesses.md), [docs/benchmarks.md](docs/benchmarks.md) and
@@ -69,7 +86,8 @@ The doc comments say what each item is and what reads it. The reasons behind the
 
 `examples/host_directory.rs` stages the image into a host directory with `std::fs` and verifies it.
 Point `verify` at a filesystem under test, mounted where the host can read it, to check an image
-that filesystem staged or that a host tool wrote for it.
+that filesystem staged or that a host tool wrote for it. `stage` needs a directory that is empty or
+absent. `/mnt/test` stands for the place where you mounted that filesystem.
 
 ```sh
 cargo run --example host_directory -- stage /tmp/image    # writes the image, then verifies it
@@ -80,6 +98,10 @@ cargo run --example host_directory -- verify /mnt/test    # only reads
 
 ## Building and testing
 
+The build needs a Rust toolchain, which [rustup](https://rustup.rs) installs, and the tests need a C
+linker; on Ubuntu the package `build-essential` provides one. The first build fetches the
+dependencies from GitHub.
+
 ```sh
 cargo test
 rustup target add aarch64-unknown-none-softfloat riscv64imac-unknown-none-elf x86_64-unknown-none
@@ -87,6 +109,8 @@ cargo build --lib --target aarch64-unknown-none-softfloat
 cargo build --lib --target riscv64imac-unknown-none-elf
 cargo build --lib --target x86_64-unknown-none
 ```
+
+A test marked `should panic ... ok` passes when the code under test refuses its input.
 
 ## BUGS
 
@@ -97,10 +121,17 @@ cargo build --lib --target x86_64-unknown-none
   check that its filesystem holds the image but must write its own witnesses.
 - `image::verify` checks names and bytes, not permissions or timestamps, and lets the root hold
   names the plan does not.
+- The harness follows symbolic links, so `verify` accepts a link to an identical file or directory
+  in its place. [#20](https://github.com/nifeos/file_system_fixture/issues/20) tracks it.
 
 ## Minimum Rust version
 
-Rust 1.88.
+Rust 1.88. To check the floor:
+
+```sh
+rustup toolchain install 1.88
+cargo +1.88 test
+```
 
 ## License
 
