@@ -68,8 +68,8 @@ pricing prints depends only on this shape. Each region prices one cost as a slop
   one page, so the slope is per entry and not per page. Pricing a page boundary would want more
   than 680 names.
 - `narrow` is the control: the shape of `wide` with one file, so the difference is entries alone.
-- `sizes` prices a byte per byte. Its smallest file is one page, and its largest is sixteen of the
-  file channel's largest requests.
+- `sizes` prices a byte per byte. Its smallest file is one page, and its largest is four of the file
+  channel's largest requests.
 
 Every small file holds `walk::SMALL_BODY`, 16 bytes, so a small read is one request and the byte
 region is the only place bytes vary. The sized files hold printable bytes with a newline every 64,
