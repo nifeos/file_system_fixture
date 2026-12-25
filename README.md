@@ -40,10 +40,9 @@ assert_eq!(escape::UNGRANTED_FILE.count_ones(), 1);
 
 Nothing is machine-checked: there are no Kani harnesses. The proofs badge reports the shared proof
 workflow, which finds no harness here, so the parts of the stranger test about Kani and
-falsification patches do not apply. The crate's tests check the witnesses' bits for overlap, and
-check the names in the image plan and most of the others against
-`caretaker_start_conventions::grant::fits`. The tests that check the staged glob names against a
-glob matcher live with the matcher.
+falsification patches do not apply. The crate's tests check every file and directory name against
+`caretaker_start_conventions::grant::fits`, and the witnesses' bits for overlap. The tests that
+check the staged glob names against a glob matcher live with the matcher.
 
 ## Using the crate
 
@@ -75,8 +74,8 @@ every item.
   the bytes per phase and the phase tags, `walk` fixes the tree a walk measures, and `operations`
   fixes the create, stat, list, rename, unlink and fsync phases over 256 files.
 - Names ride in grants, so every file and directory name here fits
-  `caretaker_start_conventions::grant::fits`; the crate's tests check most of them, and
-  [#19](https://github.com/nifeos/file_system_fixture/issues/19) tracks the rest.
+  `caretaker_start_conventions::grant::fits`; a test reads the crate's source, so it covers a new
+  name without a second list.
 
 The doc comments say what each item is and what reads it. The reasons behind the values are in
 [docs/witnesses.md](docs/witnesses.md), [docs/benchmarks.md](docs/benchmarks.md) and
