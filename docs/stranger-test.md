@@ -30,4 +30,13 @@ What a run is:
    spelling checks skip `docs/stranger-test-runs/`; a report kept unchanged is not written to pass
    them.
 
-Last run: none
+Last run: 2026-12-25
+
+Result of that run: the stranger built the crate, passed its tests, staged and verified the image,
+and passed the bare-metal builds and the minimum Rust version check, after installing a Rust
+toolchain and a C linker that the README did not name; the crate has no proofs to run. The full
+record is in [docs/stranger-test-runs/2026-12-25.md](stranger-test-runs/2026-12-25.md). Issues
+[#19](https://github.com/nifeos/file_system_fixture/issues/19) and
+[#20](https://github.com/nifeos/file_system_fixture/issues/20) hold the findings that give a wrong
+result, and the cleanup issue [#21](https://github.com/nifeos/file_system_fixture/issues/21) holds
+the small ones.
