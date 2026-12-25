@@ -5,6 +5,10 @@ spend unbounded resources, or verify a property that does not hold. Report throu
 private vulnerability reporting, which this repository has enabled. What you get back is a real
 person reading the report, not a triage queue.
 
+This crate is test data, and no shipped program should depend on it for safety. A report here would
+be about the harness in `examples/host_directory.rs`, which writes and reads files below the
+directory it is given, or about a witness word that lets a test pass on an escape.
+
 Two facts about how this code is written are worth knowing before you read it. Most of it was
 written by AI agents working in parallel, with one human reviewing the design and the
 outcomes. Where a property the crate claims is carried by a proof harness in the tree, the harness
@@ -13,6 +17,6 @@ that contradicts a harness is also a bug in the harness, and both halves are int
 
 ## Supported versions
 
-One line: the newest release. The shared workflows fail a call at an older template release, and
- Dependabot proposes the crate's dependencies weekly, 7 days after each release and a security fix
-at once, so a fix lands as a version bump you can take.
+The default branch is the supported version: this crate has no release and is not published. A fix
+lands there. The shared workflows fail a call at an older template release, and Dependabot proposes
+the crate's dependencies weekly, 7 days after each release and at once for a security fix.

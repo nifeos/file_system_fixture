@@ -1,7 +1,8 @@
 //! Test data for a filesystem stack: the names and contents of the files a test image ships, the
-//! witnesses' verdict words, and the shapes of the `walk` and `throughput` benchmarks. The host
-//! build that writes the image, the client that reads it through the filesystem server, and the
-//! test that asserts the client's report all read these constants, so the three agree.
+//! witnesses' verdict words, the shapes of the `walk`, `throughput` and `operations` benchmarks,
+//! and the words of the crash test and the ext4 test. The host build that writes the image, the
+//! client that reads it through the filesystem server, and the test that asserts the client's
+//! report all read these constants, so the three agree.
 //!
 //! The reasons behind the values are in this crate's `docs/`: `witnesses.md`, `benchmarks.md`
 //! and `image.md`.
@@ -296,7 +297,8 @@ pub const VERDICT: u64 = 0xE5_CA9E00;
 /// stages them, the programs that open them and the host check after a run.
 ///
 /// ```text
-///   /            motd  scratch  sub/  other/
+///   /            motd  scratch  fs-witness-victim  fs-witness-usurpr
+///                sub/  other/  redir/  rmtree/  globset/  globmany/  walk/
 ///   /sub         inner  deeper/          <- the granted capability is here
 ///   /sub/deeper  leaf
 ///   /other       secret                  <- never reachable from the grant
