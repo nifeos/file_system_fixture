@@ -289,7 +289,7 @@ fn every_file_and_directory_name_fits_a_grant() {
 /// The fixture's names must be distinct: a sibling that happened to be spelled like the granted
 /// directory would make the confinement test pass for the wrong reason.
 #[test]
-fn the_subtree_fixture_is_grantable_and_unambiguous() {
+fn the_subtree_fixture_is_unambiguous() {
     use crate::tree::*;
     // The post-run host check identifies the attacker's creations by PREFIX, because a run
     // index is appended to each. A fixture name that started with one of those prefixes would
