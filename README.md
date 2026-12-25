@@ -125,8 +125,7 @@ A test marked `should panic ... ok` passes when the code under test refuses its 
 - `image::verify` checks names and bytes, not permissions or timestamps, and lets the root hold
   names the plan does not. It cannot see a symbolic link: the host harness refuses one, and another
   `Reader` must do so itself.
-- No public name is final: `Name: provisional.` in the documentation of an item means that its name
-  can still change.
+- No public name is final: every name in this crate is provisional, and can still change.
 
 ## Minimum Rust version
 
