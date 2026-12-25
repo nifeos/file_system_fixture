@@ -23,18 +23,6 @@ links the witness words. Each use is a test hook or a test layout. The protocol 
 `READY` and `DESCENT_REFUSED` in `caretaker_start_conventions`, and the `rm` status convention in
 `moho_abi::grant::rm_report`.
 
-## Using the crate
-
-The crate is test data and is not on crates.io. Take it from this repository:
-
-```sh
-cargo add --git https://github.com/nifeos/file_system_fixture file_system_fixture
-```
-
-The example below also needs `caretaker_start_conventions`, at the revision that `Cargo.toml` names
-under `[dev-dependencies]`. `cargo doc --no-deps --open` in a clone builds the documentation of
-every item.
-
 ## EXAMPLES
 
 ```rust
@@ -56,6 +44,18 @@ falsification patches do not apply. The crate's tests check the witnesses' bits 
 check the names in the image plan and most of the others against
 `caretaker_start_conventions::grant::fits`. The tests that check the staged glob names against a
 glob matcher live with the matcher.
+
+## Using the crate
+
+The crate is test data and is not on crates.io. Take it from this repository:
+
+```sh
+cargo add --git https://github.com/nifeos/file_system_fixture file_system_fixture
+```
+
+The example above also needs `caretaker_start_conventions`, at the revision that `Cargo.toml` names
+under `[dev-dependencies]`. `cargo doc --no-deps --open` in a clone builds the documentation of
+every item.
 
 ## What it holds
 
@@ -110,7 +110,7 @@ cargo build --lib --target riscv64imac-unknown-none-elf
 cargo build --lib --target x86_64-unknown-none
 ```
 
-Two tests print `should panic ... ok`: they pass when the code under test refuses its input.
+A test marked `should panic ... ok` passes when the code under test refuses its input.
 
 ## BUGS
 
@@ -121,8 +121,8 @@ Two tests print `should panic ... ok`: they pass when the code under test refuse
   check that its filesystem holds the image but must write its own witnesses.
 - `image::verify` checks names and bytes, not permissions or timestamps, and lets the root hold
   names the plan does not.
-- The harness follows symbolic links, so `verify` accepts a link to an identical file in place of a
-  file. [#20](https://github.com/nifeos/file_system_fixture/issues/20) tracks it.
+- The harness follows symbolic links, so `verify` accepts a link to an identical file or directory
+  in its place. [#20](https://github.com/nifeos/file_system_fixture/issues/20) tracks it.
 
 ## Minimum Rust version
 
